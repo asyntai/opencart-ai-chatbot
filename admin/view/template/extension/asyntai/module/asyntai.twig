@@ -1,0 +1,101 @@
+{{ header }}{{ column_left }}
+<div id="content">
+  
+  <div class="page-header">
+    <div class="container-fluid">
+      <div class="pull-right">
+        <button type="submit" form="form-asyntai" data-toggle="tooltip" title="{{ button_save }}" class="btn btn-primary"><i class="fa fa-save"></i></button>
+        <a href="{{ cancel }}" data-toggle="tooltip" title="{{ button_cancel }}" class="btn btn-default"><i class="fa fa-reply"></i></a>
+      </div>
+      <h1>{{ heading_title }}</h1>
+      <ul class="breadcrumb">
+        {% for breadcrumb in breadcrumbs %}
+        <li><a href="{{ breadcrumb.href }}">{{ breadcrumb.text }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+  <div class="container-fluid">
+    {% if error_warning %}
+    <div class="alert alert-danger alert-dismissible"><i class="fa fa-exclamation-circle"></i> {{ error_warning }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success alert-dismissible"><i class="fa fa-check-circle"></i> {{ success }}<button type="button" class="close" data-dismiss="alert">&times;</button></div>
+    {% endif %}
+    <div class="panel panel-default">
+      <div class="panel-heading"></div>
+      <div class="panel-body">
+        <form action="{{ action }}" method="post" enctype="multipart/form-data" id="form-asyntai" class="form-horizontal">
+          <div class="form-group">
+            <div class="col-sm-12">
+              <div id="asyntai-alert" class="alert" style="display:none;"></div>
+              <div id="asyntai-status" style="margin:10px 0;">
+                {% if module_asyntai_site_id %}
+                  Status: <span style="color:#008a20;">{{ text_connected }}</span>{% if module_asyntai_account_email %} as {{ module_asyntai_account_email }}{% endif %}
+                  <a href="{{ action }}&reset=1" style="margin-left:8px; text-decoration:underline;">(reset)</a>
+                {% else %}
+                  Status: <span style="color:#a00;">{{ text_not_connected }}</span>
+                {% endif %}
+              </div>
+
+              <div id="asyntai-connected-box" style="display:{% if module_asyntai_site_id %}block{% else %}none{% endif %};">
+                <div style="max-width:820px;margin:20px auto;padding:20px;border:1px solid #ddd;border-radius:8px;background:#fff;text-align:center;">
+                  <div style="font-size:20px;font-weight:700;margin-bottom:8px;">Asyntai is now enabled</div>
+                  <div style="font-size:16px;margin-bottom:16px;">Set up your AI chatbot, review chat logs and more:</div>
+                  <a class="btn btn-primary" href="https://asyntai.com/dashboard" target="_blank" rel="noopener">Open Asyntai Panel</a>
+                </div>
+              </div>
+
+              <div id="asyntai-iframe-wrap" style="display:{% if module_asyntai_site_id %}none{% else %}block{% endif %};background:#fff;border:1px solid #ddd;border-radius:8px;overflow:hidden;">
+                <iframe id="asyntai-iframe" src="{{ asyntai_iframe_src }}" style="width:100%;min-height:70vh;border:0;"></iframe>
+              </div>
+
+              
+
+              <input type="hidden" name="module_asyntai_site_id" value="{{ module_asyntai_site_id }}"/>
+              <input type="hidden" name="module_asyntai_script_url" value="{{ module_asyntai_script_url }}"/>
+              <input type="hidden" name="module_asyntai_account_email" value="{{ module_asyntai_account_email }}"/>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  function showAlert(msg, ok){
+    var el = document.getElementById('asyntai-alert');
+    if(!el) return;
+    el.style.display = 'block';
+    el.className = 'alert ' + (ok ? 'alert-success' : 'alert-danger');
+    el.textContent = msg;
+  }
+  window.addEventListener('message', function(e){
+    try{
+      var expected = '{{ asyntai_app_origin }}';
+      if(!e || !e.origin || e.origin !== expected) return;
+      var data = e.data || {};
+      if(data.type !== 'asyntai:connected') return;
+      var site_id = (data.site_id || '').trim();
+      var script_url = (data.script_url || '').trim();
+      var account_email = (data.account_email || '').trim();
+      if(!site_id){ showAlert('Missing site_id.', false); return; }
+
+      var f = document.getElementById('form-asyntai');
+      f.elements['module_asyntai_site_id'].value = site_id;
+      if(script_url){ f.elements['module_asyntai_script_url'].value = script_url; }
+      if(account_email){ f.elements['module_asyntai_account_email'].value = account_email; }
+
+      showAlert('Asyntai connected. Saving…', true);
+      f.submit();
+    }catch(err){ }
+  });
+})();
+</script>
+
+{{ footer }}
+
+
+

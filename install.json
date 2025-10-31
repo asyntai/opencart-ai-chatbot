@@ -1,0 +1,13 @@
+{
+  "name": "Asyntai - AI Chatbot",
+  "code": "asyntai",
+  "version": "1.0.0",
+  "author": "Asyntai",
+  "link": "https://asyntai.com",
+  "extension": {
+    "type": "module",
+    "path": "extension/asyntai/module/asyntai"
+  }
+}
+
+
